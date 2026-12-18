@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI automation system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5a6070,#9aa1b2);--line:light-dark(#e3e5ea,#262b36);--panel:light-dark(#f6f7f9,#161a22);--blue:light-dark(#0b4f8a,#123a63);--blue2:light-dark(#e7f0f8,#1a2a3d);--red:#c1121f;--green:light-dark(#11795a,#3cc28f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}
+a{color:var(--blue)}
+header{background:var(--blue);color:#fff;padding-top:22px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0;font-weight:600}
+.top p{margin:6px 0 0;opacity:.85;max-width:62ch}
+#st{font-size:14px;background:rgba(255,255,255,.12);padding:8px 12px;border-radius:8px}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;opacity:.8;white-space:nowrap;font-weight:600}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible{outline:2px solid #fff}
+main.wrap{padding-top:28px;padding-bottom:60px}
+section{display:none}section.on{display:block}
+h2{font-size:24px;margin:0 0 6px;line-height:1.15}
+h3{font-size:18px;margin:0 0 10px}
+.lead{color:var(--mute);margin:0 0 20px;max-width:75ch}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.box+.box{margin-top:18px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:14px}
+label .small{font-weight:400}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:16px/1.4 Literata,Georgia,serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{font:13px/1.5 ui-monospace,Consolas,monospace}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+button{font:600 15px Literata,Georgia,serif;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button.stop{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.out>*+*{margin-top:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.lc{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.sc{font-size:34px;font-weight:600;line-height:1}
+.tag{display:inline-block;font:600 13px system-ui,sans-serif;padding:2px 10px;border-radius:99px;margin-top:6px}
+.hot{background:#fbe3e5;color:var(--red)}.warm{background:#fdf0d8;color:#8a5600}.cold{background:#eceef2;color:#4d5566}
+.seg{background:var(--blue2);color:var(--blue)}
+.msg{background:var(--panel);border-radius:8px;padding:12px;white-space:pre-wrap;font-size:15px}
+.msg b.t{display:flex;justify-content:space-between;align-items:center;font:600 13px system-ui,sans-serif;color:var(--mute);margin-bottom:6px}
+.msg b.t button{min-height:32px;padding:4px 12px;font-size:13px}
+.small{font-size:14px;color:var(--mute)}
+.note{background:#fdf0d8;color:#5c3b00;border-radius:8px;padding:12px;font-size:15px}
+.ok{background:#e3f4ec;color:#0b4d39;border-radius:8px;padding:12px;font-size:15px}
+.err{background:#fbe3e5;color:#7a0a12;border-radius:8px;padding:12px}
+.wait{display:flex;gap:12px;align-items:center;color:var(--mute)}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+/* pipeline map */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-bottom:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.st{padding:18px;border-right:1px solid var(--line);position:relative;text-decoration:none;color:inherit;display:block}
+.st:last-child{border-right:0}
+.st:hover{background:var(--panel)}
+.st:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);transform:translateY(-50%) rotate(45deg);z-index:1}
+.st:hover::after{background:var(--panel)}
+.st .n{font:600 13px system-ui,sans-serif;color:var(--blue)}
+.st b{display:block;font-size:18px;margin:2px 0 8px}
+.st .big{font-size:40px;font-weight:600;line-height:1}
+.st ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
+.st.done .n{color:var(--green)}
+/* kpis */
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.kp{border:1px solid var(--line);border-radius:12px;padding:16px}
+.kp .v{font-size:34px;font-weight:600;line-height:1.1}
+.kp .v small{font-size:16px;color:var(--mute);font-weight:400}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);margin:10px 0 6px}
+.bar i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;font-family:system-ui,sans-serif}
+ul.act{list-style:none;margin:0;padding:0}ul.act li{padding:10px 0;border-bottom:1px solid var(--line)}
+.empty{color:var(--mute)}
+.integ li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
+.integ{margin:0;padding:0}
+.on-t{color:var(--green);font-weight:600}.later-t{color:var(--mute)}
+.phone{display:flex;flex-direction:column;gap:14px}
+.call{display:flex;align-items:center;gap:14px}
+.dot{width:64px;height:64px;border-radius:50%;background:var(--panel);border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.dot svg{width:28px;height:28px}
+.dot.live{background:var(--blue);border-color:var(--blue);color:#fff}
+.dot.listen{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-reduced-motion:no-preference){.dot.live,.dot.listen{animation:p 1.3s infinite}}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(11,79,138,.45)}100%{box-shadow:0 0 0 18px rgba(11,79,138,0)}}
+.tx{height:280px;overflow:auto;background:var(--panel);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:85%;padding:9px 13px;border-radius:12px;font-size:15px}
+.b.a{background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+.b.u{background:var(--blue);color:#fff;align-self:flex-end}
+#vform{display:flex;gap:8px}#vform input{margin:0;flex:1}
+.pc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.tabs2{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tabs2 button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.src{font-size:13px;word-break:break-all}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.st{border-right:0;border-bottom:1px solid var(--line)}.st:last-child{border-bottom:0}.st:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-9px;transform:translateX(-50%) rotate(135deg)}}
+@media(max-width:860px){.cols,.two,.lc,.pc,.g3,.g2,.kpi{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>AI automation system</h1><p>Chaar AI agents jo milkar kaam karte hain: leads dhoondhna, content banana, calls aur voice briefing, aur sab ek dashboard par.</p></div>
+      <div id="st">AI settings mein free key daalein</div>
+    </div>
+    <nav>
+      <a href="#dashboard" data-v="dashboard">Dashboard</a>
+      <a href="#ai" data-v="ai">AI settings</a>
+      <a href="#setup" data-v="setup">Business inputs</a>
+      <a href="#leads" data-v="leads">Lead agent</a>
+      <a href="#content" data-v="content">Content agent</a>
+      <a href="#voice" data-v="voice">Voice agent</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- DASHBOARD -->
+  <section id="v-dashboard">
+    <div class="flow" id="flow"></div>
+    <div class="kpi" id="kpi"></div>
+    <div class="two">
+      <div>
+        <div class="box"><h3>Sabse achhi leads</h3><div id="top"></div></div>
+        <div class="box"><h3>Lead segments</h3><div id="segs"></div></div>
+      </div>
+      <div>
+        <div class="box"><h3>Aaj ki voice briefing</h3><div id="dbrief"></div><div class="row" style="margin-top:12px"><a href="#voice" id="gobrief">Briefing banayein aur sunein</a></div></div>
+        <div class="box"><h3>Call logs</h3><div id="calls"></div></div>
+        <div class="box"><h3>Haal ka kaam</h3><ul class="act" id="act"></ul>
+          <div class="row" style="margin-top:14px"><button id="clear">Saara data mitayein</button><span class="small" id="clearmsg"></span></div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- AI SETTINGS -->
+  <section id="v-ai">
+    <h2>AI settings</h2>
+    <p class="lead">Is website ka AI Google Gemini ki free API key se chalta hai. Key ek baar daalni hai, phir yeh isi browser mein yaad rahegi.</p>
+    <div class="cols">
+      <div class="box">
+        <label>Gemini API key<input id="k-key" type="password" autocomplete="off" placeholder="AIza…"></label>
+        <div class="row"><button class="go" id="k-test">Key check karke save karein</button><button id="k-del">Key hatayein</button></div>
+        <div class="out" id="k-out" style="margin-top:14px"></div>
+        <label style="margin-top:14px">AI model<select id="k-model"><option value="">Pehle key check karein</option></select></label>
+        <p class="small">Key check karne par sabse tez free model apne aap chun liya jaata hai.</p>
+      </div>
+      <div>
+        <div class="box">
+          <h3>Free key kaise lein (2 minute)</h3>
+          <ol style="margin:0;padding-left:20px">
+            <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> kholein aur Google account se login karein.</li>
+            <li><b>Create API key</b> dabayein. Credit card nahi chahiye.</li>
+            <li>Key copy karke yahan baayein box mein paste karein aur <b>Key check karke save karein</b> dabayein.</li>
+          </ol>
+        </div>
+        <div class="box">
+          <h3>Dhyan rakhein</h3>
+          <ul style="margin:0;padding-left:20px">
+            <li>Key sirf is browser mein save hoti hai, kahin aur nahi jaati (sirf Google ko).</li>
+            <li>Free key ki roz ki limit hoti hai. Limit khatam ho jaaye to agle din chalega.</li>
+            <li>Free plan mein Google aapke prompts apni AI behtar karne ke liye padh sakta hai, isliye customers ki private jaankari na daalein.</li>
+            <li>Key kisi ke saath share na karein. Team ke har member ko apni key daalni hogi.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="v-setup">
+    <h2>Business inputs</h2>
+    <p class="lead">Ye jaankari chaaron agents use karte hain. Abhi demo business bhara hua hai, baad mein apni details daalkar "Save karein" dabayein.</p>
+    <div class="cols">
+      <div class="box">
+        <div id="demoNote" class="note" style="margin-bottom:14px">Abhi demo details bhari hain. Apni details daalkar save karein.</div>
+        <label>Target industry aur ideal customer (ICP)<input id="s-icp"></label>
+        <label>Target shehar ya region<input id="s-region"></label>
+        <label>Aapka offer ya service<textarea id="s-offer" rows="3"></textarea></label>
+        <label>Brand voice aur content rules<textarea id="s-voice" rows="3"></textarea></label>
+        <div class="g2">
+          <label>Bhasha<select id="s-lang"><option>Hinglish (Hindi written in English letters)</option><option>Hindi</option><option>English</option></select></label>
+          <label>Aapka phone number <span class="small">(baad mein)</span><input id="s-phone" type="tel" placeholder="+91 …"></label>
+        </div>
+        <div class="g2">
+          <label>Briefing ka samay<input id="s-time" type="time"></label>
+          <label>Alert kab dein<select id="s-alert"><option>Sirf hot leads par</option><option>Har nayi lead par</option><option>Din mein ek baar summary</option></select></label>
+        </div>
+        <h3 style="margin-top:8px">Sales goals (har hafte)</h3>
+        <div class="g3">
+          <label>Hot leads<input id="s-gh" type="number" min="0"></label>
+          <label>Posts<input id="s-gp" type="number" min="0"></label>
+          <label>Bookings<input id="s-gb" type="number" min="0"></label>
+        </div>
+        <label>Pehle se maujood CRM data <span class="small">(optional: purane customers ke naam, ek line mein ek. Inhe nayi leads mein dobara nahi laaya jaayega)</span><textarea id="s-crm" rows="4" spellcheck="false"></textarea></label>
+        <div class="row"><button class="go" id="s-save">Save karein</button><button id="s-demo">Demo details wapas bharein</button><span class="small" id="s-msg"></span></div>
+      </div>
+      <div>
+        <div class="box">
+          <h3>Kya juda hai</h3>
+          <ul class="integ" id="integ"></ul>
+          <p class="small" style="margin-top:12px">"Baad mein" wale hisson ke liye alag account chahiye, aur unme se zyadatar paid hain. Trailer ke liye abhi inki zaroorat nahi hai.</p>
+        </div>
+        <div class="box">
+          <h3>System kaise chalta hai</h3>
+          <ol style="margin:0;padding-left:20px">
+            <li><b>Lead agent</b> web se aapke ICP jaisi businesses dhoondhta hai, unki public jaankari jodta hai, 0-100 score deta hai aur segments mein baant ke list banata hai.</li>
+            <li><b>Content agent</b> un leads ki problems (pain points) par hafte bhar ka content banata hai.</li>
+            <li><b>Voice agent</b> customer calls ka test karta hai, aur aapko roz ki voice briefing sunata hai.</li>
+            <li><b>Dashboard</b> sab kuch aapke goals ke saath dikhata hai.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADS -->
+  <section id="v-leads">
+    <h2>Lead generation agent</h2>
+    <p class="lead">Dhoondhna → jaankari jodna → score karna → list banana. Business inputs se aapka ICP aur region apne aap liya jaata hai.</p>
+    <div class="cols">
+      <div class="box">
+        <div class="tabs2"><button id="lm-web" class="on" type="button">Web se dhoondhein</button><button id="lm-csv" type="button">Apni list se</button></div>
+        <div id="l-web">
+          <p class="small" id="l-webnote">Claude web search karke asli businesses dhoondhega. Isme 1-3 minute lag sakte hain.</p>
+          <label>Kitni leads<select id="l-n"><option>5</option><option selected>8</option><option>12</option></select></label>
+          <label>Kuch khaas? <span class="small">(optional)</span><input id="l-extra" placeholder="Jaise: jinki website nahi hai, ya 4+ rating wale"></label>
+        </div>
+        <div id="l-csvbox" hidden>
+          <label>Leads (CSV: pehli line mein column ke naam)<textarea id="l-csv" rows="8" spellcheck="false"></textarea></label>
+          <p class="small">Bhari hui leads nakli demo leads hain. Apni list paste kar sakte hain (zyada se zyada 25).</p>
+        </div>
+        <div class="row"><button class="go" id="l-run">Lead agent chalayein</button><button id="l-stop" hidden>Rokein</button></div>
+        <div class="small" id="l-step" style="margin-top:10px"></div>
+      </div>
+      <div class="out" id="l-out"><p class="empty">Nateeje yahan dikhenge.</p></div>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <section id="v-content">
+    <h2>Content automation agent</h2>
+    <p class="lead">Lead agent ne jo problems dhoondhi hain, unhi par content. Brand voice aur bhasha Business inputs se aati hai.</p>
+    <div class="cols">
+      <div class="box">
+        <div class="g2">
+          <label>Platform<select id="c-p"><option>Instagram</option><option>Facebook</option><option>LinkedIn</option><option>YouTube Shorts</option><option>X (Twitter)</option></select></label>
+          <label>Kitne din<select id="c-d"><option>1</option><option selected>3</option><option>5</option><option>7</option></select></label>
+        </div>
+        <label>Goal<input id="c-g" placeholder="Jaise: Zyada enquiries aur followers"></label>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="c-pain" checked style="width:auto;margin:0"> Leads ki problems (pain points) use karein</label>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:400" id="c-trendrow"><input type="checkbox" id="c-trend" style="width:auto;margin:0"> Web se trending topics dhoondhein (free plan mein shayad na chale)</label>
+        <p class="small" id="c-painnote"></p>
+        <button class="go" id="c-run">Content agent chalayein</button>
+      </div>
+      <div class="out" id="c-out"><p class="empty">Content plan yahan dikhega.</p></div>
+    </div>
+  </section>
+
+  <!-- VOICE -->
+  <section id="v-voice">
+    <h2>Voice agent</h2>
+    <p class="lead">Do kaam: customer call ka test, aur aapke liye roz ki voice briefing (aaj kitni hot leads aayi aur kya karna hai).</p>
+    <div class="two">
+      <div class="box">
+        <h3>Aapki voice briefing</h3>
+        <p class="small">Dashboard ke data se 30-40 second ki briefing banti hai aur bolkar sunai jaati hai. Asli phone par call karwane ke liye baad mein Vapi ya Twilio jodna hoga.</p>
+        <div class="row"><button class="go" id="b-run">Briefing banayein aur sunein</button><button id="b-play" disabled>Dobara sunein</button></div>
+        <div class="out" id="b-out" style="margin-top:14px"></div>
+      </div>
+      <div class="box phone">
+        <h3 style="margin:0">Customer call ka test</h3>
+        <label style="margin:0">Agent ka naam<input id="v-n" value="Priya"></label>
+        <div class="call"><div class="dot" id="v-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div>
+          <div><b id="v-state">Call band hai</b><div class="small" id="v-sub">Shuru karne ke liye button dabayein</div></div></div>
+        <div class="row"><button class="go" id="v-start">Call shuru karein</button><button id="v-mic" disabled>Mic se bolein</button><button class="stop" id="v-end" disabled>Call khatam</button></div>
+        <div class="tx" id="v-tx" aria-live="polite"></div>
+        <form id="vform"><input id="v-t" placeholder="Ya yahan type karke bolein" disabled><button id="v-send" disabled>Bhejein</button></form>
+        <div class="out" id="v-out"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link = (u, t) => /^https:\/\//.test(String(u || '')) ? `<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(t || String(u).replace(/^https:\/\/(www\.)?/, '').slice(0, 60))}</a>` : '';
+const status = s => ['hot','warm','cold'].includes(s) ? s : 'cold';
+const DEMO = { icp: 'Dental clinics jinke Google par ache reviews hain lekin online marketing kamzor hai', region: 'Jaipur, Rajasthan', offer: 'Hum clinics ke liye Google reviews, Instagram content aur WhatsApp follow-up sambhalte hain, taaki har mahine zyada naye patients aayein.', voice: 'Dosti bhara, seedha aur bharosemand. Jhooth ya bade daawe nahi. Chhote vakya.', lang: 'Hinglish (Hindi written in English letters)', phone: '', time: '09:00', alert: 'Sirf hot leads par', gh: 10, gp: 5, gb: 3, crm: '' };
+const SAMPLE = `name,category,city,phone,website,rating,reviews
+Demo Sharma Dental Care,Dentist,Jaipur,+91-00000-00001,https://example.com,4.7,212
+Demo Smile Studio,Dentist,Jaipur,+91-00000-00002,,4.1,58
+Demo Tooth Clinic,Dentist,Jaipur,+91-00000-00003,https://example.com,4.5,40
+Demo City Dental,Dentist,Jaipur,+91-00000-00004,,3.9,22
+Demo Care Dental Centre,Dentist,Jaipur,+91-00000-00005,https://example.com,4.8,95`;
+const FIELDS = { icp: 's-icp', region: 's-region', offer: 's-offer', voice: 's-voice', lang: 's-lang', phone: 's-phone', time: 's-time', alert: 's-alert', gh: 's-gh', gp: 's-gp', gb: 's-gb', crm: 's-crm' };
+
+/* ---------- local storage ---------- */
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem('aas.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('aas.' + k, JSON.stringify(v)); return true; } catch { return false; } },
+  del(k){ try { localStorage.removeItem('aas.' + k); } catch {} }
+};
+let runs = LS.get('runs', []);
+let profileSaved = !!LS.get('profile', null);
+
+/* ---------- Gemini (free AI) ---------- */
+const API = 'https://generativelanguage.googleapis.com/v1beta/';
+const ai = { key: LS.get('key', ''), model: LS.get('model', ''), list: LS.get('models', []) };
+function aiReady(){ return !!(ai.key && ai.model); }
+class AIError extends Error { constructor(code, msg){ super(msg); this.code = code; } }
+async function gfetch(path, body){
+  let res; const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 90000);
+  try {
+    res = await fetch(API + path, { method: body ? 'POST' : 'GET', signal: ctl.signal, headers: { 'x-goog-api-key': ai.key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  } catch (e) { throw new AIError(ctl.signal.aborted ? 'busy' : 'network', ctl.signal.aborted ? 'Google ne time par jawab nahi diya.' : 'Internet ya Google se connection nahi hua.'); }
+  finally { clearTimeout(timer); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok){
+    const m = (data.error && data.error.message) || ('HTTP ' + res.status);
+    if (res.status === 429) throw new AIError(body && body.tools ? 'search_limit' : 'rate_limited', m);
+    if (res.status === 503 || res.status === 500) throw new AIError('busy', m);
+    if (res.status === 400 && /api key/i.test(m)) throw new AIError('bad_key', m);
+    if (res.status === 403) throw new AIError('bad_key', m);
+    if (res.status === 404) throw new AIError('bad_model', m);
+    throw new AIError('api', m);
+  }
+  return data;
+}
+// ask(prompt, {web, json}) -> {text, sources}
+async function ask(prompt, o = {}){
+  if (!aiReady()) throw new AIError('no_key', 'AI settings mein Gemini key daalein.');
+  const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }] };
+  if (o.web) body.tools = [{ google_search: {} }];
+  else if (o.json) body.generationConfig = { responseMimeType: 'application/json' };
+  // if the chosen model is busy, try up to two backup models
+  const tries = [ai.model, ...backups()].slice(0, 3);
+  let data, last;
+  for (let round = 0; round < 3 && !data; round++){
+    if (round) await new Promise(r => setTimeout(r, 3000 * round)); // Google busy: wait and try again
+    for (const m of tries){
+      try { data = await gfetch('models/' + encodeURIComponent(m) + ':generateContent', body); break; }
+      catch (e) { last = e; if (e.code !== 'busy' && e.code !== 'bad_model') throw e; }
+    }
+  }
+  if (!data) throw last;
+  const c = data.candidates && data.candidates[0];
+  if (!c) throw new AIError('blocked', (data.promptFeedback && data.promptFeedback.blockReason) || 'AI ne koi jawab nahi diya.');
+  const text = ((c.content && c.content.parts) || []).map(p => p.text || '').join('').trim();
+  if (!text) throw new AIError('blocked', 'AI ne khaali jawab diya (' + (c.finishReason || '?') + ').');
+  const sources = ((c.groundingMetadata && c.groundingMetadata.groundingChunks) || []).map(g => g.web).filter(w => w && w.uri).map(w => ({ url: w.uri, title: w.title || w.uri }));
+  return { text, sources };
+}
+function parseJSON(text){
+  const t = text.replace(/```(?:json)?/g, '');
+  try { return JSON.parse(t); } catch {}
+  const s = t.search(/[\[{]/), e = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  if (s < 0 || e < s) throw new AIError('invalid_json', 'AI ka jawab theek format mein nahi aaya.');
+  try { return JSON.parse(t.slice(s, e + 1)); } catch { throw new AIError('invalid_json', 'AI ka jawab theek format mein nahi aaya.'); }
+}
+async function askJSON(prompt, o = {}){ const r = await ask(prompt, { ...o, json: true }); return { data: parseJSON(r.text), sources: r.sources }; }
+
+/* ---------- AI settings ---------- */
+function setStatus(){
+  $('st').textContent = aiReady() ? 'AI juda hua (Gemini, free)' : 'AI settings mein free key daalein';
+  integ();
+}
+function fillModels(list, pick){
+  const sel = $('k-model');
+  sel.innerHTML = list.map(m => `<option value="${esc(m)}"${m === pick ? ' selected' : ''}>${esc(m)}</option>`).join('');
+}
+function backups(){
+  const pref = ['gemini-flash-lite-latest', 'gemini-flash-latest'];
+  const lite = rankModels(ai.list).filter(n => n !== ai.model);
+  return [...pref.filter(n => ai.list.includes(n) && n !== ai.model), ...lite].filter((n, i, a) => a.indexOf(n) === i);
+}
+function rankModels(names){
+  const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+  const bad = /(image|tts|live|audio|embedding|vision|learnlm|preview|exp|thinking|omni)/;
+  const ok = names.filter(n => /flash/.test(n) && !bad.test(n) && ver(n) > 0);
+  const lite = ok.filter(n => /lite/.test(n)).sort((a, b) => ver(b) - ver(a));
+  const full = ok.filter(n => !/lite/.test(n)).sort((a, b) => ver(b) - ver(a));
+  return [...lite, ...full];
+}
+$('k-key').value = ai.key;
+if (ai.model) fillModels([ai.model], ai.model);
+$('k-test').addEventListener('click', async () => {
+  const key = $('k-key').value.trim(), out = $('k-out');
+  if (!key){ out.innerHTML = '<div class="err">Pehle key paste karein.</div>'; return; }
+  $('k-test').disabled = true; wait(out, 'Key check ho rahi hai…');
+  const old = ai.key; ai.key = key;
+  try {
+    const data = await gfetch('models?pageSize=1000');
+    const names = (data.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace(/^models\//, '')).filter(n => /^gemini/.test(n));
+    if (!names.length) throw new AIError('api', 'Is key par koi Gemini model nahi mila.');
+    ai.list = names; LS.set('models', names);
+    const ranked = rankModels(names);
+    // free plan: "flash-lite" models answer fastest; test them in order until one works
+    let pick = '', t = null, lastErr = null;
+    for (const m of (ranked.length ? ranked : names).slice(0, 4)){
+      ai.model = m;
+      try { t = await gfetch('models/' + encodeURIComponent(m) + ':generateContent', { contents: [{ role: 'user', parts: [{ text: 'Reply with exactly: OK' }] }] }); pick = m; break; }
+      catch (e) { lastErr = e; if (e.code !== 'busy' && e.code !== 'bad_model') throw e; }
+    }
+    if (!pick) throw lastErr || new AIError('busy', 'Koi model abhi free nahi hai.');
+    fillModels(names, pick);
+    LS.set('key', key); LS.set('model', pick);
+    t = { text: ((t.candidates && t.candidates[0] && t.candidates[0].content && t.candidates[0].content.parts) || []).map(p => p.text || '').join('') };
+    out.innerHTML = `<div class="ok">Key sahi hai aur save ho gayi. Model: ${esc(pick)}. Test jawab: ${esc(t.text.slice(0, 40))}</div>`;
+  } catch (e) {
+    ai.key = old;
+    out.innerHTML = `<div class="err">${esc(errText(e))}</div>`;
+  }
+  $('k-test').disabled = false; setStatus();
+});
+$('k-model').addEventListener('change', () => { ai.model = $('k-model').value; LS.set('model', ai.model); setStatus(); });
+$('k-del').addEventListener('click', () => { ai.key = ''; ai.model = ''; LS.del('key'); LS.del('model'); $('k-key').value = ''; fillModels([], ''); $('k-model').innerHTML = '<option value="">Pehle key check karein</option>'; $('k-out').innerHTML = '<div class="ok">Key is browser se hata di gayi.</div>'; setStatus(); });
+
+/* ---------- profile ---------- */
+function fillProfile(p){ for (const k in FIELDS) $(FIELDS[k]).value = p[k] ?? ''; }
+function prof(){ const p = {}; for (const k in FIELDS) p[k] = $(FIELDS[k]).value.trim(); ['gh','gp','gb'].forEach(k => p[k] = Number(p[k]) || 0); return p; }
+function bizText(){ const p = prof(); return `TARGET CUSTOMER (ICP): ${p.icp}\nREGION: ${p.region}\nMY OFFER: ${p.offer}\nBRAND VOICE: ${p.voice}\nLANGUAGE FOR ALL TEXT: ${p.lang}`; }
+fillProfile(LS.get('profile', DEMO));
+$('demoNote').hidden = profileSaved;
+$('s-demo').addEventListener('click', () => { fillProfile(DEMO); $('s-msg').textContent = 'Demo details bhar di. Save karne ke liye "Save karein" dabayein.'; });
+$('s-save').addEventListener('click', () => {
+  const ok = LS.set('profile', prof()); profileSaved = ok;
+  $('s-msg').textContent = ok ? 'Save ho gaya. Ab saare agents yahi details use karenge.' : 'Is browser mein save nahi ho paaya.';
+  $('demoNote').hidden = ok; dash();
+});
+
+/* ---------- routing ---------- */
+const views = ['dashboard','ai','setup','leads','content','voice'];
+function route(){
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : (aiReady() ? 'dashboard' : 'ai');
+  views.forEach(x => $('v-'+x).classList.toggle('on', x === v));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  if (v === 'dashboard') dash();
+  if (v === 'content') painNote();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+/* ---------- helpers ---------- */
+function wait(el, t){ el.innerHTML = `<div class="card wait"><div class="spin"></div><span>${esc(t)}</span></div>`; }
+function errText(e){
+  const c = e && e.code;
+  if (c === 'no_key') return 'Pehle "AI settings" tab mein free Gemini key daalein.';
+  if (c === 'bad_key') return 'Key galat hai ya kaam nahi kar rahi. AI settings mein nayi key daalein.';
+  if (c === 'bad_model') return 'Yeh AI model ab nahi milta. AI settings mein "Key check karke save karein" dobara dabayein.';
+  if (c === 'rate_limited') return 'Free limit abhi poori ho gayi hai. Ek minute baad (ya kal) dobara try karein.';
+  if (c === 'search_limit') return 'Google ke free plan mein web search ki limit nahi hai ya khatam ho gayi hai. "Apni list se" wala tarika use karein (woh free mein chalta hai).';
+  if (c === 'busy') return 'Google ka AI abhi bahut busy hai. Ek-do minute baad dobara try karein.';
+  if (c === 'invalid_json') return 'AI ka jawab theek format mein nahi aaya. Ek baar dobara chalayein.';
+  if (c === 'network') return e.message;
+  return 'Kuch galat ho gaya: ' + ((e && e.message) || e);
+}
+function noAI(el){ el.innerHTML = '<div class="err">Pehle <a href="#ai">AI settings</a> mein free Gemini key daalein.</div>'; }
+const copyBtn = '<button type="button" class="cp">Copy</button>';
+document.addEventListener('click', e => {
+  const b = e.target.closest('.cp'); if (!b) return;
+  const t = b.closest('.msg').querySelector('.body').innerText;
+  navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copy ho gaya'; setTimeout(() => b.textContent = 'Copy', 1500); }, () => { b.textContent = 'Nahi hua'; });
+});
+function parseCSV(text){
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"' && text[i+1] === '"'){ cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ','){ row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i+1] === '\n') i++; row.push(cell); cell = ''; if (row.some(v => v.trim())) rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.some(v => v.trim())) rows.push(row);
+  if (rows.length < 2) return [];
+  const h = rows[0].map(x => x.trim().toLowerCase());
+  return rows.slice(1).map((r, i) => { const o = { id: i + 1 }; h.forEach((k, j) => o[k] = (r[j] || '').trim()); return o; });
+}
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim();
+function dedup(list){
+  const crm = $('s-crm').value.split('\n').map(norm).filter(Boolean);
+  const seen = new Set(); let dropped = 0;
+  const out = list.filter(l => { const n = norm(l.name); if (!n || seen.has(n) || crm.some(c => n.includes(c) || c.includes(n))) { dropped++; return false; } seen.add(n); return true; });
+  return { out, dropped };
+}
+function save(kind, data){
+  runs.unshift({ id: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), kind, at: Date.now(), ...data });
+  runs = runs.slice(0, 300);
+  if (!LS.set('runs', runs)) { runs = runs.slice(0, 100); LS.set('runs', runs); }
+  dash();
+}
+const week = () => runs.filter(r => r.at >= Date.now() - 7 * 864e5);
+const latestLeads = () => runs.find(r => r.kind === 'leads')?.leads || [];
+const allLeads = () => runs.filter(r => r.kind === 'leads').flatMap(r => r.leads || []);
+const srcList = s => s && s.length ? `<div class="small">Search sources: ${s.slice(0, 8).map((x, i) => link(x.url, x.title || ('source ' + (i + 1)))).filter(Boolean).join(' · ')}</div>` : '';
+
+/* ---------- dashboard ---------- */
+function dash(){
+  const leads = allLeads(), w = week(), p = prof();
+  const hot = leads.filter(l => l.status === 'hot').length;
+  const posts = runs.filter(r => r.kind === 'content').reduce((n, r) => n + (r.posts || []).length, 0);
+  const calls = runs.filter(r => r.kind === 'call');
+  const brief = runs.find(r => r.kind === 'brief');
+  const steps = [
+    ['1', 'Business inputs', profileSaved ? 'Save hai' : 'Demo', 'setup', [p.region || '-', `Goal: ${p.gh} hot leads/hafta`], profileSaved],
+    ['2', 'Lead agent', leads.length, 'leads', ['Dhoondhna, jodna', 'Score, list banana'], leads.length > 0],
+    ['3', 'Content agent', posts, 'content', ['Pain points par posts', 'Hafte ka calendar'], posts > 0],
+    ['4', 'Voice agent', calls.length + (brief ? 1 : 0), 'voice', ['Customer call test', 'Aapki voice briefing'], calls.length > 0 || !!brief],
+    ['5', 'Dashboard', hot, 'dashboard', ['Hot leads', 'Goals ki progress'], hot > 0]
+  ];
+  $('flow').innerHTML = steps.map(([n, t, v, h, li, done]) => `<a class="st${done ? ' done' : ''}" href="#${h}"><span class="n">Step ${n}${done ? ' · chal chuka' : ''}</span><b>${t}</b><span class="big">${esc(v)}</span><ul>${li.map(x => `<li>${esc(x)}</li>`).join('')}</ul></a>`).join('');
+  const wHot = w.filter(r => r.kind === 'leads').flatMap(r => r.leads || []).filter(l => l.status === 'hot').length;
+  const wPosts = w.filter(r => r.kind === 'content').reduce((n, r) => n + (r.posts || []).length, 0);
+  const wBook = w.filter(r => r.kind === 'call' && r.outcome === 'booked').length;
+  $('kpi').innerHTML = [['Is hafte hot leads', wHot, p.gh], ['Is hafte posts', wPosts, p.gp], ['Is hafte bookings', wBook, p.gb]].map(([k, v, g]) => {
+    const pct = g ? Math.min(100, v / g * 100) : 0;
+    return `<div class="kp"><div class="small">${k}</div><div class="v">${v} <small>/ ${g || '-'} goal</small></div><div class="bar"><i style="width:${pct}%;background:${pct >= 100 ? 'var(--green)' : 'var(--blue)'}"></i></div><div class="small">${g ? Math.round(pct) + '% poora' : 'Business inputs mein goal daalein'}</div></div>`;
+  }).join('');
+  const top = [...leads].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 6);
+  $('top').innerHTML = top.length ? `<table class="stack"><thead><tr><th>Naam</th><th>Segment</th><th>Score</th><th>Status</th></tr></thead><tbody>${top.map(l => `<tr><td>${esc(l.name)}<div class="small">${esc(l.city)}</div></td><td>${esc(l.segment)}</td><td>${esc(l.score)}</td><td><span class="tag ${status(l.status)}">${esc(l.status)}</span></td></tr>`).join('')}</tbody></table>` : '<p class="empty">Abhi koi lead nahi. <a href="#leads">Lead agent chalayein</a>.</p>';
+  const seg = {}; leads.forEach(l => { const s = l.segment || 'Baaki'; seg[s] = (seg[s] || 0) + 1; });
+  const segs = Object.entries(seg).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = Math.max(1, ...segs.map(s => s[1]));
+  $('segs').innerHTML = segs.length ? segs.map(([s, n]) => `<div style="margin-bottom:8px"><div class="row" style="justify-content:space-between"><span>${esc(s)}</span><b>${n}</b></div><div class="bar" style="margin:4px 0"><i style="width:${n / mx * 100}%;background:var(--blue)"></i></div></div>`).join('') : '<p class="empty">Leads aane par segments dikhenge.</p>';
+  $('dbrief').innerHTML = brief ? `<p style="margin:0;white-space:pre-wrap">${esc(brief.text)}</p><div class="small" style="margin-top:6px">${new Date(brief.at).toLocaleString('en-IN')}</div>` : '<p class="empty">Abhi koi briefing nahi bani.</p>';
+  $('calls').innerHTML = calls.length ? `<table class="stack"><thead><tr><th>Samay</th><th>Caller</th><th>Nateeja</th><th>Agla kadam</th></tr></thead><tbody>${calls.slice(0, 6).map(c => `<tr><td>${new Date(c.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(c.callerName)}</td><td>${esc(c.outcome)}</td><td>${esc(c.nextStep)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Abhi koi call nahi.</p>';
+  const label = { leads: 'Lead agent', content: 'Content agent', call: 'Voice agent', brief: 'Voice briefing' };
+  $('act').innerHTML = runs.length ? runs.slice(0, 8).map(r => `<li><b>${label[r.kind] || ''}</b>: ${esc(r.title || '')}<div class="small">${new Date(r.at).toLocaleString('en-IN')}</div></li>`).join('') : '<li class="empty">Abhi koi kaam nahi hua.</li>';
+}
+let clearArm = false;
+$('clear').addEventListener('click', () => {
+  if (!clearArm){ clearArm = true; $('clear').textContent = 'Pakka? Dobara dabayein'; $('clearmsg').textContent = 'Saari leads, posts, calls aur briefings hat jaayengi (Business inputs aur key nahi).'; setTimeout(() => { if (clearArm){ clearArm = false; $('clear').textContent = 'Saara data mitayein'; $('clearmsg').textContent = ''; } }, 5000); return; }
+  clearArm = false; $('clear').textContent = 'Saara data mitayein';
+  runs = []; LS.set('runs', runs); $('clearmsg').textContent = 'Data mit gaya.'; dash();
+});
+
+/* ---------- integrations ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function integ(){
+  const L = [
+    ['AI dimaag: Google Gemini (free)', aiReady()],
+    ['Web search (leads dhoondhna)', aiReady()],
+    ['Awaaz (bolkar sunana)', 'speechSynthesis' in window],
+    ['Mic (bolkar baat karna)', !!SR],
+    ['Data save (isi browser mein)', true],
+    ['Asli phone call: Vapi / Twilio', false],
+    ['WhatsApp message bhejna', false],
+    ['CRM: HubSpot / Salesforce', false],
+    ['Automation: n8n / Make', false]
+  ];
+  $('integ').innerHTML = L.map(([n, on]) => `<li><span>${n}</span><span class="${on ? 'on-t' : 'later-t'}">${on ? 'Juda hua' : 'Baad mein'}</span></li>`).join('');
+}
+
+/* ---------- lead agent ---------- */
+let lmode = 'web', lbusy = false;
+$('l-csv').value = SAMPLE;
+function setLM(m){ lmode = m; $('lm-web').classList.toggle('on', m === 'web'); $('lm-csv').classList.toggle('on', m === 'csv'); $('l-web').hidden = m !== 'web'; $('l-csvbox').hidden = m !== 'csv'; }
+$('lm-web').addEventListener('click', () => setLM('web'));
+$('lm-csv').addEventListener('click', () => setLM('csv'));
+$('l-stop').remove();
+$('l-webnote').textContent = 'AI Google search karke asli businesses dhoondhega. Dhyan dein: Google ke free plan mein web search aksar band hota hai. Na chale to "Apni list se" use karein.';
+setLM('csv');
+const LEAD_FIELDS = `For each lead give: name, category, city, website, phone, email (only what is in the data or found publicly; "" if not known, never invent contact details), sourceUrl, signals (one line of facts that matter, e.g. "no website", "4.8 rating but only 40 reviews"), score (0-100 fit for my offer), status ("hot" 75-100, "warm" 50-74, "cold" below 50), segment (short group label, e.g. "No website", "High rating, low reviews"), painPoint (one line: the likely problem my offer solves), whatsapp (personal, max 3 lines, in my brand voice), emailSubject, emailBody (max 80 words).
+Never invent facts about a business or claims about my offer that are not given.
+Reply ONLY with JSON, no other text: {"leads":[{"name":"","category":"","city":"","website":"","phone":"","email":"","sourceUrl":"","signals":"","score":80,"status":"hot","segment":"","painPoint":"","whatsapp":"","emailSubject":"","emailBody":""}]}`;
+$('l-run').addEventListener('click', async () => {
+  const out = $('l-out');
+  if (!aiReady()) return noAI(out);
+  if (lbusy) return;
+  let prompt, web = false;
+  if (lmode === 'web'){
+    prompt = `You are a lead generation agent. Use Google Search to find REAL businesses (Google Maps listings, directories, their websites, LinkedIn) that match my target customer.
+${bizText()}
+EXTRA FILTER: ${$('l-extra').value || 'none'}
+Find ${$('l-n').value} different businesses in the region. Enrich each with public facts you found (website, public phone, rating and review count, anything showing a need for my offer). sourceUrl must be the page where you found it.
+${LEAD_FIELDS}`;
+    web = true;
+  } else {
+    const list = parseCSV($('l-csv').value).slice(0, 25);
+    if (!list.length){ out.innerHTML = '<div class="err">CSV mein koi lead nahi mili. Pehli line mein column ke naam hone chahiye (name,city,...).</div>'; return; }
+    prompt = `You are a lead qualification agent. Here is a list of leads.
+${bizText()}
+LEADS (JSON): ${JSON.stringify(list)}
+Keep every lead; use only the data given.
+${LEAD_FIELDS}`;
+  }
+  lbusy = true; $('l-run').disabled = true;
+  wait(out, web ? 'Google par leads dhoondh raha hai, jaankari jod raha hai aur score kar raha hai… (30 sec - 2 min)' : 'Leads score kar raha hai… (10-40 second)');
+  $('l-step').textContent = 'Step: Discovery → Enrichment → Qualification → List building';
+  try {
+    const r = await askJSON(prompt, { web });
+    const raw = Array.isArray(r.data) ? r.data : ((r.data && r.data.leads) || []);
+    const { out: leads, dropped } = dedup(raw);
+    leads.forEach(l => { l.score = Math.max(0, Math.min(100, Number(l.score) || 0)); l.status = status(l.status); });
+    leads.sort((a, b) => b.score - a.score);
+    const hot = leads.filter(l => l.status === 'hot').length;
+    out.innerHTML = `<div class="ok">${leads.length} leads list mein, ${hot} hot.${dropped ? ` ${dropped} lead(s) duplicate ya CRM mein pehle se thi, isliye hata di.` : ''}${web ? ' Contact details bhejne se pehle source link khol kar zaroor check karein: AI kabhi-kabhi galat jaankari de sakta hai.' : ''}</div>${srcList(r.sources)}` +
+      leads.map(l => `<div class="card lc">
+        <div><b>${esc(l.name)}</b><div class="small">${esc(l.category)} · ${esc(l.city)}</div>
+          <div class="sc" style="margin-top:10px">${esc(l.score)}<span class="small">/100</span></div>
+          <span class="tag ${l.status}">${esc(l.status)}</span> ${l.segment ? `<span class="tag seg">${esc(l.segment)}</span>` : ''}
+          <p class="small">${esc(l.signals)}</p>
+          <p class="small">${l.phone ? 'Phone: ' + esc(l.phone) + '<br>' : ''}${l.email ? 'Email: ' + esc(l.email) + '<br>' : ''}${link(l.website)}${l.sourceUrl && l.sourceUrl !== l.website ? '<br>Source: ' + link(l.sourceUrl) : ''}</p></div>
+        <div class="msg"><b class="t">WhatsApp ${copyBtn}</b><div class="body">${esc(l.whatsapp)}</div></div>
+        <div class="msg"><b class="t">Email ${copyBtn}</b><div class="body"><b>${esc(l.emailSubject)}</b>\n\n${esc(l.emailBody)}</div></div></div>`).join('') +
+      `<div class="row"><a href="#content">Inki problems par content banayein →</a></div>`;
+    save('leads', { title: `${leads.length} leads mili, ${hot} hot (${web ? 'web se' : 'list se'})`, leads: leads.map(({ name, category, city, website, phone, score, status, segment, painPoint }) => ({ name, category, city, website, phone, score, status, segment, painPoint })) });
+  } catch (e) { out.innerHTML = `<div class="err">${esc(errText(e))}</div>`; if (e.code === 'search_limit') setLM('csv'); }
+  lbusy = false; $('l-run').disabled = false; $('l-step').textContent = '';
+});
+
+/* ---------- content agent ---------- */
+function painNote(){
+  const pains = [...new Set(latestLeads().map(l => l.painPoint).filter(Boolean))];
+  $('c-painnote').textContent = pains.length ? `Pichhli leads se ${pains.length} problems milengi, jaise: "${pains[0]}"` : 'Abhi koi lead nahi hai, isliye content sirf Business inputs se banega.';
+}
+$('c-run').addEventListener('click', async () => {
+  const out = $('c-out');
+  if (!aiReady()) return noAI(out);
+  const days = Number($('c-d').value), platform = $('c-p').value;
+  const pains = $('c-pain').checked ? [...new Set(latestLeads().map(l => l.painPoint).filter(Boolean))].slice(0, 8) : [];
+  const trend = $('c-trend').checked;
+  $('c-run').disabled = true; wait(out, `${days} din ka plan ban raha hai…${trend ? ' (trending topics bhi dhoondh raha hai)' : ''}`);
+  const prompt = `You are a social media content strategist and copywriter.
+${bizText()}
+PLATFORM: ${platform}
+GOAL: ${$('c-g').value || 'More enquiries from my target customers'}
+${pains.length ? 'PAIN POINTS OF MY LEADS (build posts around these):\n- ' + pains.join('\n- ') : ''}
+${trend ? 'Use Google Search to find 2-3 current trending topics or news for my target customers in India and use them where they fit. Put the source URL in trendSource.' : ''}
+Create a ${days}-day content plan, a different type of post each day (tips, story, myth vs fact, offer, behind the scenes...).
+Never invent customer names, testimonials, results, numbers, prices or offers: where a post needs one, write a placeholder like [ASLI CUSTOMER KA NAAM] or [APNA OFFER LIKHEIN].
+Each day: day, idea (one line), painPoint (which pain point it targets, or ""), caption (ready to post, with a call to action), hashtags (8-12), reelScript (Hook, Main points, CTA, under 30 seconds), imagePrompt (for Canva or an AI image tool), trendSource ("" if none).
+Reply ONLY with JSON, no other text: {"posts":[{"day":1,"idea":"","painPoint":"","caption":"","hashtags":["#a"],"reelScript":"","imagePrompt":"","trendSource":""}]}`;
+  try {
+    const r = await askJSON(prompt, { web: trend });
+    const posts = Array.isArray(r.data) ? r.data : ((r.data && r.data.posts) || []);
+    out.innerHTML = srcList(r.sources) + posts.map(p => `<div class="card"><b>Din ${esc(p.day)}: ${esc(p.idea)}</b>${p.painPoint ? `<div class="small">Problem: ${esc(p.painPoint)}</div>` : ''}${p.trendSource ? `<div class="small">Trend: ${link(p.trendSource)}</div>` : ''}
+      <div class="pc"><div class="msg"><b class="t">Caption ${copyBtn}</b><div class="body">${esc(p.caption)}\n\n${esc((p.hashtags || []).join(' '))}</div></div>
+      <div class="msg"><b class="t">Reel script ${copyBtn}</b><div class="body">${esc(p.reelScript)}</div></div>
+      <div class="msg"><b class="t">Image prompt ${copyBtn}</b><div class="body">${esc(p.imagePrompt)}</div></div></div></div>`).join('');
+    save('content', { title: `${posts.length} din ka ${platform} plan bana${pains.length ? ', lead problems par' : ''}`, posts: posts.map(p => ({ day: p.day, idea: p.idea })) });
+  } catch (e) { out.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+  $('c-run').disabled = false;
+});
+
+/* ---------- speech (browser, free) ---------- */
+const hindi = () => !/English/.test($('s-lang').value);
+function speakIt(text){
+  return new Promise(res => {
+    if (!('speechSynthesis' in window)) return res();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), lang = hindi() ? 'hi-IN' : 'en-IN';
+    u.lang = lang;
+    const vs = speechSynthesis.getVoices(), v = vs.find(x => x.lang === lang) || vs.find(x => x.lang.startsWith(lang.slice(0, 2)));
+    if (v) u.voice = v;
+    let done = false; const fin = () => { if (!done){ done = true; res(); } };
+    u.onend = fin; u.onerror = fin; setTimeout(fin, 4000 + text.length * 110);
+    speechSynthesis.speak(u);
+  });
+}
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+/* ---------- voice briefing ---------- */
+let lastBrief = '';
+$('b-play').addEventListener('click', () => { if (lastBrief) speakIt(lastBrief); });
+$('b-run').addEventListener('click', async () => {
+  const out = $('b-out');
+  if (!aiReady()) return noAI(out);
+  const w = week(), p = prof();
+  const hotLeads = allLeads().filter(l => l.status === 'hot').sort((a, b) => b.score - a.score).slice(0, 5);
+  const data = {
+    goals: { hotLeadsPerWeek: p.gh, postsPerWeek: p.gp, bookingsPerWeek: p.gb },
+    thisWeek: { hotLeads: w.filter(r => r.kind === 'leads').flatMap(r => r.leads || []).filter(l => l.status === 'hot').length, posts: w.filter(r => r.kind === 'content').reduce((n, r) => n + (r.posts || []).length, 0), calls: w.filter(r => r.kind === 'call').length, bookings: w.filter(r => r.kind === 'call' && r.outcome === 'booked').length },
+    topHotLeads: hotLeads.map(l => ({ name: l.name, city: l.city, score: l.score, painPoint: l.painPoint })),
+    recentCalls: runs.filter(r => r.kind === 'call').slice(0, 3).map(c => ({ caller: c.callerName, outcome: c.outcome, nextStep: c.nextStep })),
+    alertRule: p.alert
+  };
+  $('b-run').disabled = true; wait(out, 'Briefing ban rahi hai…');
+  try {
+    const r = await ask(`You are the business owner's personal AI assistant giving a short spoken morning briefing (30-40 seconds, about 80-100 words).
+LANGUAGE: ${hindi() ? 'You MUST write the whole briefing in simple Hindi, in Devanagari script (no English sentences), so a Hindi voice reads it well' : 'Simple Indian English'}
+DATA (use only this, never invent numbers or names): ${JSON.stringify(data)}
+Say: greeting, progress against weekly goals, the top 1-3 hot leads to contact today and why, any call follow-ups, and one clear next action. If there is no data yet, say so briefly and suggest running the lead agent. Plain spoken text only, no lists, no markdown, no emojis.`);
+    lastBrief = r.text.replace(/[*#_`]/g, '').trim();
+    out.innerHTML = `<div class="card"><p style="margin:0;white-space:pre-wrap">${esc(lastBrief)}</p></div>`;
+    $('b-play').disabled = false;
+    save('brief', { title: 'Voice briefing bani', text: lastBrief });
+    await speakIt(lastBrief);
+  } catch (e) { out.innerHTML = `<div class="err">${esc(errText(e))}</div>`; }
+  $('b-run').disabled = false;
+});
+
+/* ---------- customer call ---------- */
+let call = null, rec = null;
+function vstate(a, b, cls){ $('v-state').textContent = a; $('v-sub').textContent = b || ''; $('v-dot').className = 'dot ' + (cls || ''); }
+function bub(role, text){ const d = document.createElement('div'); d.className = 'b ' + (role === 'agent' ? 'a' : 'u'); d.textContent = text; $('v-tx').appendChild(d); $('v-tx').scrollTop = 1e9; }
+function sysText(){
+  return `You are "${$('v-n').value || 'Priya'}", a friendly phone agent answering calls for this business.
+${bizText()}
+GOAL OF THE CALL: answer the caller's questions about the offer and book a meeting or appointment.
+SPOKEN LANGUAGE: ${hindi() ? 'Simple Hindi/Hinglish written in Devanagari so a voice reads it well' : 'Simple Indian English'}
+RULES: Live voice call. Reply in 1-2 short spoken sentences, no lists, no markdown, no emojis. Ask one question at a time. Never invent prices, time slots, offers or facts you were not given; to book, ask the caller's preferred day and time and say the team will confirm.`;
+}
+function setInputs(){
+  const on = !!call && !call.busy;
+  $('v-t').disabled = !on; $('v-send').disabled = !on; $('v-mic').disabled = !(SR && on && !rec);
+}
+async function agentTurn(){
+  call.busy = true; setInputs(); vstate('Agent soch raha hai…', '', 'live');
+  try {
+    const convo = call.history.map(m => `${m.role === 'agent' ? 'AGENT' : 'CALLER'}: ${m.text}`).join('\n');
+    const r = await ask(`${sysText()}\n\n${call.history.length ? 'CONVERSATION SO FAR:\n' + convo + "\n\nWrite only the AGENT's next reply." : "The call has just connected. Write only the AGENT's opening greeting."}`);
+    if (!call) return;
+    const text = r.text.replace(/^AGENT:\s*/i, '').replace(/[*#_`]/g, '').trim();
+    call.history.push({ role: 'agent', text }); bub('agent', text);
+    vstate('Agent bol raha hai…', '', 'live');
+    await speakIt(text);
+  } catch (e) { bub('agent', errText(e)); }
+  if (!call) return;
+  call.busy = false; setInputs();
+  vstate('Aapki baari', SR ? 'Mic se bolein ya neeche type karein' : 'Neeche type karke jawab dein', '');
+}
+function userSaid(text){
+  if (!call || call.busy || !text.trim()) return;
+  call.history.push({ role: 'user', text: text.trim() }); bub('user', text.trim()); agentTurn();
+}
+if (!SR) $('v-mic').hidden = true;
+$('v-mic').addEventListener('click', () => {
+  if (!SR || !call || call.busy || rec) return;
+  const r = new SR(); rec = r;
+  r.lang = hindi() ? 'hi-IN' : 'en-IN'; r.interimResults = false; r.maxAlternatives = 1;
+  let said = '';
+  r.onresult = e => { said = Array.from(e.results).map(x => x[0].transcript).join(' '); };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') vstate('Mic ki permission nahi mili', 'Type karke bolein', ''); };
+  r.onend = () => { rec = null; setInputs(); if (!call) return; if (said.trim()) userSaid(said); else if (!call.busy) vstate('Kuch sunai nahi diya', 'Dobara mic dabayein ya type karein', ''); };
+  try { r.start(); vstate('Sun raha hai… boliye', 'Bolna band karte hi apne aap bhej dega', 'listen'); setInputs(); } catch { rec = null; setInputs(); }
+});
+$('v-start').addEventListener('click', () => {
+  if (!aiReady()){ noAI($('v-out')); return; }
+  $('v-tx').innerHTML = ''; $('v-out').innerHTML = '';
+  call = { history: [], busy: false };
+  $('v-start').disabled = true; $('v-end').disabled = false;
+  agentTurn();
+});
+$('vform').addEventListener('submit', e => { e.preventDefault(); const t = $('v-t').value; $('v-t').value = ''; userSaid(t); });
+$('v-end').addEventListener('click', async () => {
+  if (!call) return;
+  const history = call.history; call = null;
+  if (rec){ try { rec.abort(); } catch {} rec = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('v-start').disabled = false; $('v-end').disabled = true; setInputs();
+  vstate('Call khatam', 'Summary ban rahi hai…', '');
+  wait($('v-out'), 'Call ki summary ban rahi hai…');
+  try {
+    const r = await askJSON(`Summarize this phone call between an AI agent for a business and a caller.\n\n${history.map(m => `${m.role === 'agent' ? 'AGENT' : 'CALLER'}: ${m.text}`).join('\n') || '(empty call)'}\n\nWrite summary and nextStep in simple Hinglish. Reply ONLY with JSON: {"callerName":"name or Unknown","summary":"2 lines","outcome":"booked | interested | not interested | needs follow-up | no answer","nextStep":"one line","sentiment":"positive | neutral | negative"}`);
+    const s = r.data || {};
+    $('v-out').innerHTML = `<div class="card"><b>Call summary</b><table style="margin-top:8px"><tbody>${[['Caller', s.callerName], ['Summary', s.summary], ['Nateeja', s.outcome], ['Agla kadam', s.nextStep], ['Mood', s.sentiment]].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>`;
+    save('call', { title: `Call khatam, nateeja: ${s.outcome}`, callerName: s.callerName, outcome: s.outcome, nextStep: s.nextStep, turns: history.length });
+    vstate('Call khatam', 'Summary dashboard mein save ho gayi', '');
+  } catch (e) { $('v-out').innerHTML = `<div class="err">${esc(errText(e))}</div>`; vstate('Call khatam', '', ''); }
+});
+
+/* ---------- start ---------- */
+route(); dash(); setStatus();
+}
+</script>
+</body>
+</html>
